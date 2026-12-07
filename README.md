@@ -31,25 +31,19 @@ The project includes five interactive Power BI report pages designed to provide 
 
 
 ### 2. Supplier Performance Analysis
-![Supplier Dashboard](powerbi/dashboard_images/supplier_dashboard.png)
+<img width="1367" height="765" alt="Screenshot 2026-07-22 221154" src="https://github.com/user-attachments/assets/a00e9894-8132-4804-9794-98bcb9ef20ba" />
+
 
 ### 3. Route Analysis
-![Route Dashboard](powerbi/dashboard_images/route_dashboard.png)
+<img width="1373" height="767" alt="Screenshot 2026-07-22 221226" src="https://github.com/user-attachments/assets/d0b642e3-5573-4b2c-93f2-d3972788b019" />
+
 
 ### 4. Transportation Analysis
-![Transportation Dashboard](powerbi/dashboard_images/transportation_dashboard.png)
+<img width="1373" height="757" alt="Screenshot 2026-07-22 221248" src="https://github.com/user-attachments/assets/8663b685-fd22-4496-9957-8c79354a8cf5" />
+
 
 ### 5. Disruption Prediction
-![Disruption Prediction Dashboard](powerbi/dashboard_images/disruption_prediction.png)
-
-**Download the complete Power BI report:**
-
-- [Download Interactive Power BI Report (.pbix)](powerbi/Smart_Supply_Chain.pbix)
-- [View Power BI Report (PDF)](powerbi/Smart_Supply_Chain.pdf)
-
-*Note: The PBIX file can be opened using Power BI Desktop. The PDF provides a convenient static view of the report.*
-
----
+<img width="1372" height="772" alt="Screenshot 2026-07-22 221303" src="https://github.com/user-attachments/assets/73d000e1-1f1b-485d-a838-3c3bd4b94667" />
 
 ## ✨ Key Features
 
