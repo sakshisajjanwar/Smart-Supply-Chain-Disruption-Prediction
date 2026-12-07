@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?><sqlb_project><db path="final_data.xlsx.db" readonly="0" foreign_keys="1" case_sensitive_like="0" temp_store="0" wal_autocheckpoint="1000" synchronous="2"/><attached/><window><main_tabs open="structure browser pragmas query" current="3"/></window><tab_structure><column_width id="0" width="300"/><column_width id="1" width="0"/><column_width id="2" width="100"/><column_width id="3" width="3962"/><column_width id="4" width="0"/><expanded_item id="0" parent="1"/><expanded_item id="1" parent="1"/><expanded_item id="2" parent="1"/><expanded_item id="3" parent="1"/></tab_structure><tab_browse><table title="ML_Predictions" custom_title="0" dock_id="4" table="4,14:mainML_Predictions"/><dock_state state="000000ff00000000fd00000001000000020000033b00000224fc0100000002fb000000160064006f0063006b00420072006f007700730065003101000000000000033b0000000000000000fb000000160064006f0063006b00420072006f007700730065003401000000000000033b0000015c00ffffff0000033b0000000000000004000000040000000800000008fc00000000"/><default_encoding codec=""/><browse_table_settings><table schema="main" name="ML_Predictions" show_row_id="0" encoding="" plot_x_axis="" unlock_view_pk="_rowid_" freeze_columns="0"><sort/><column_widths><column index="1" value="85"/><column index="2" value="82"/><column index="3" value="126"/><column index="4" value="132"/><column index="5" value="156"/></column_widths><filter_values/><conditional_formats/><row_id_formats/><display_formats/><hidden_columns/><plot_y_axes/><global_filter/></table></browse_table_settings></tab_browse><tab_sql><sql name="SQL 1*">INSERT INTO Shipments
+(Shipment_ID,Order_ID,Shipment_Date,Delivery_Date,
+Supplier_ID,Warehouse_ID,Transport_Mode,Route_Distance,
+Fuel_Cost,Delay_Hours
+)
+VALUES
+(50001,'ORD50001','2025-05-01','2025-05-04',101,1,'Road',
+450,1200,5
+); 
+
+
+SELECT
+    s.Supplier_ID,
+    s.Supplier_Name,
+    s.Supplier_Rating,
+    COUNT(sh.Shipment_ID) AS Total_Shipments,
+    AVG(sh.Delay_Hours) AS Avg_Delay
+FROM Suppliers s
+INNER JOIN Shipments sh
+ON s.Supplier_ID = sh.Supplier_ID
+GROUP BY
+    s.Supplier_ID,
+    s.Supplier_Name,
+    s.Supplier_Rating
+ORDER BY Avg_Delay DESC;
+
+
+
+SELECT
+    Transport_Mode,
+    COUNT(*) AS Total_Shipments,
+    ROUND(AVG(Delay_Hours),2) AS Avg_Delay,
+    ROUND(AVG(COALESCE(Delivery_Cost,0)),2) AS Avg_Cost
+FROM Shipments
+GROUP BY Transport_Mode;
+
+
+CREATE TABLE IF NOT EXISTS ML_Predictions (
+    Prediction_ID INTEGER PRIMARY KEY AUTOINCREMENT,
+    Shipment_ID INTEGER,
+    Predicted_Disruption INTEGER,
+    Prediction_Probability REAL,
+    Prediction_Date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+
+INSERT INTO ML_Predictions
+(
+    Shipment_ID,
+    Predicted_Disruption,
+    Prediction_Probability
+)
+VALUES
+(
+    50001,
+    1,
+    0.92
+);
+
+SELECT
+    Shipment_ID,
+    Predicted_Disruption,
+    ROUND(Prediction_Probability,2) AS Prediction_Probability,
+    Prediction_Date
+FROM ML_Predictions;
+
+
+SELECT
+    Predicted_Disruption,
+    COUNT(*) AS Total_Predictions,
+    ROUND(AVG(Prediction_Probability),2) AS Avg_Confidence
+FROM ML_Predictions
+GROUP BY Predicted_Disruption;
+
+
+CREATE TABLE IF NOT EXISTS ML_Predictions (
+    Prediction_ID INTEGER PRIMARY KEY AUTOINCREMENT,
+    Shipment_ID INTEGER,
+    Actual_Disruption INTEGER,
+    Predicted_Disruption INTEGER,
+    Prediction_Probability REAL,
+    Prediction_Date TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+INSERT INTO ML_Predictions
+(
+    Shipment_ID,
+    Predicted_Disruption,
+    Prediction_Probability
+)
+VALUES
+(
+    50002,
+    2,
+    0.97
+);
+
+
+SELECT * FROM ML_Predictions;
+
+DELETE FROM ML_Predictions
+WHERE Shipment_ID = 50001;
+
+
+
+CREATE TABLE IF NOT EXISTS Prediction_Logs (
+    Log_ID INTEGER PRIMARY KEY AUTOINCREMENT,
+    Shipment_ID INTEGER,
+    Predicted_Disruption INTEGER,
+    Prediction_Probability REAL,
+    Prediction_Time TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+
+SELECT * FROM Prediction_Logs;
+
+
+
+ALTER TABLE Prediction_Logs
+ADD COLUMN Prediction_ID INTEGER;
+WITH PredictionSummary AS (
+    SELECT
+        Log_ID,
+        Shipment_ID,
+        Predicted_Disruption,
+        Prediction_Probability,
+        Prediction_Time,
+        ROW_NUMBER() OVER (
+            ORDER BY Prediction_Probability DESC
+        ) AS Prediction_Rank
+    FROM Prediction_Logs
+)
+
+SELECT *
+FROM PredictionSummary;
+
+INSERT INTO Prediction_Logs
+(Shipment_ID, Predicted_Disruption, Prediction_Probability)
+VALUES
+(1001, 1, 0.92),
+(1002, 0, 0.15),
+(1003, 1, 0.87),
+(1004, 0, 0.28),
+(1005, 1, 0.95),
+(1006, 1, 0.78),
+(1007, 0, 0.22),
+(1008, 1, 0.89),
+(1009, 0, 0.31),
+(1010, 1, 0.97);
+
+
+
+CREATE VIEW Shipment_Delay_View AS
+SELECT
+    Transport_Mode,
+    COUNT(*) AS Total_Shipments,
+    ROUND(AVG(Delay_Hours),2) AS Avg_Delay,
+    ROUND(AVG(Delivery_Cost),2) AS Avg_Cost
+FROM Shipments
+GROUP BY Transport_Mode;
+
+SELECT * FROM Shipment_Delay_View;</sql><current_tab id="0"/></tab_sql></sqlb_project>
